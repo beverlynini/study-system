@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f5f7">
+<title>学习与电控训练 · 个人计划控制台</title>
+<style>
+:root{
+  --bg:#f5f5f7;--surface:rgba(255,255,255,.82);--card:#fff;--text:#1d1d1f;--muted:#77777d;
+  --line:rgba(29,29,31,.09);--blue:#0877f9;--blue-soft:#eaf3ff;--green:#16865b;--amber:#b87916;
+  --shadow:0 10px 34px rgba(20,25,35,.055);--radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1180px;margin:0 auto;padding:28px 26px 70px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:12px}
+.brandmark{width:38px;height:38px;border-radius:12px;background:#171719;color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;letter-spacing:-1px}
+.brandname{font-size:15px;font-weight:650;letter-spacing:-.25px}
+.brandmeta{font-size:11px;color:var(--muted);margin-top:1px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.today-pill,.save-pill{font-size:12px;color:#606067;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px}
+.save-pill{display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:#22a06b}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#f9fbff 65%,#eef5ff 100%);border:1px solid rgba(255,255,255,.9);border-radius:30px;padding:36px 38px;box-shadow:var(--shadow);margin-bottom:18px}
+.hero:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-90px;top:-150px;background:radial-gradient(circle,rgba(10,119,249,.12),rgba(10,119,249,0) 68%);pointer-events:none}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.7px;color:var(--blue);font-weight:700;margin-bottom:12px}
+h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1.6px;line-height:1.14;margin:0 0 12px;font-weight:720;max-width:680px}
+.hero p{color:#686870;font-size:14px;max-width:650px;margin:0}
+.hero-bottom{display:flex;align-items:center;gap:10px;margin-top:24px;flex-wrap:wrap}
+.primary-btn,.secondary-btn,.quiet-btn{border:0;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:600;transition:.18s}
+.primary-btn{background:var(--blue);color:#fff;box-shadow:0 5px 14px rgba(8,119,249,.18)}
+.primary-btn:hover{background:#0069e6;transform:translateY(-1px)}
+.secondary-btn{background:#f0f0f3;color:#28282d}
+.secondary-btn:hover,.quiet-btn:hover{background:#e7e7eb}
+.quiet-btn{background:transparent;color:#55555c;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0 24px}
+.stat{background:var(--surface);border:1px solid rgba(255,255,255,.95);border-radius:19px;padding:18px 19px;box-shadow:0 4px 20px rgba(20,25,35,.025)}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:9px}
+.stat-value{font-size:25px;font-weight:700;letter-spacing:-.8px}
+.stat-sub{font-size:11px;color:#8b8b92;margin-top:3px}
+.tabs{display:flex;gap:5px;padding:5px;background:#e9e9ed;border-radius:14px;width:max-content;max-width:100%;margin:0 0 20px;overflow:auto}
+.tab{border:0;background:transparent;color:#686870;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:600;white-space:nowrap}
+.tab.active{background:#fff;color:#1d1d1f;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.panel{display:none}.panel.active{display:block}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:24px 0 14px}
+.section-head h2{font-size:22px;letter-spacing:-.65px;margin:0;font-weight:700}
+.section-head p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.subtle{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.overview-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.card-pad{padding:22px}
+.progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:650}
+.progress-track{height:8px;background:#ececf0;border-radius:999px;overflow:hidden;margin:13px 0 8px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#1684ff,#63a9ff);border-radius:999px;transition:width .25s}
+.mini-note{font-size:11px;color:var(--muted)}
+.focus-list{display:grid;gap:12px;margin-top:16px}
+.focus-item{display:flex;align-items:flex-start;gap:11px}
+.focus-icon{width:28px;height:28px;border-radius:9px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:700;flex:0 0 auto}
+.focus-item strong{display:block;font-size:13px;font-weight:650}
+.focus-item span{font-size:11px;color:var(--muted)}
+.week-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.week-chip{border:1px solid var(--line);background:#fff;border-radius:15px;padding:13px;text-align:left;min-height:88px;transition:.18s}
+.week-chip:hover{border-color:rgba(8,119,249,.35);transform:translateY(-1px)}
+.week-chip.selected{border:1.5px solid var(--blue);background:#f6faff;box-shadow:0 4px 15px rgba(8,119,249,.07)}
+.week-chip .wk{font-size:11px;color:var(--blue);font-weight:700}
+.week-chip strong{display:block;font-size:13px;margin:4px 0 2px}
+.week-chip small{font-size:10px;color:var(--muted)}
+.week-content{margin-top:15px}
+.week-banner{padding:22px 24px;background:linear-gradient(120deg,#fff,#f6f9ff);border:1px solid var(--line);border-radius:20px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:14px}
+.week-banner h3{margin:0;font-size:21px;letter-spacing:-.5px}
+.week-banner p{margin:6px 0 0;color:#6e6e76;font-size:12px;max-width:650px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#eaf3ff;color:#086fe5;padding:6px 10px;font-size:10px;font-weight:700;white-space:nowrap}
+.day-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.day-card{padding:18px 18px 16px;min-width:0}
+.day-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.day-date{font-size:11px;color:var(--blue);font-weight:700}
+.day-card h4{font-size:16px;margin:2px 0 0;letter-spacing:-.3px}
+.day-hours-plan{font-size:11px;color:#6e6e76;background:#f4f4f6;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.task-list{display:grid;gap:9px}
+.task{border-top:1px solid #f0f0f2;padding-top:9px}
+.task-main{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:9px;align-items:center}
+.task-title{font-size:12px;font-weight:600}
+.task-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.status-select{border:1px solid #e7e7eb;background:#fafafd;border-radius:9px;padding:6px 7px;font-size:10px;color:#55555c;width:100%}
+.task-feedback{width:100%;border:1px solid #ececf0;background:#fafafd;border-radius:9px;padding:7px 9px;font-size:11px;margin-top:7px;outline:none;resize:vertical;min-height:32px}
+.task-feedback:focus,input:focus,textarea:focus,select:focus{border-color:rgba(8,119,249,.55);box-shadow:0 0 0 3px rgba(8,119,249,.08);outline:none}
+.day-log{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+.day-log label{display:block;font-size:11px;font-weight:650;margin:0 0 6px}
+.log-row{display:grid;grid-template-columns:105px 1fr;gap:8px;margin-bottom:8px}
+.field,.field-area{border:1px solid #e7e7eb;border-radius:10px;background:#fbfbfc;padding:9px 10px;font-size:11px;width:100%;color:var(--text)}
+.field-area{resize:vertical;min-height:58px;line-height:1.5}
+.day-log .field-area{min-height:60px}
+.lock-card{padding:26px;display:flex;align-items:flex-start;gap:15px;background:#fff;border:1px solid var(--line);border-radius:20px}
+.lock-icon{width:42px;height:42px;border-radius:14px;background:#f2f2f5;display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+.lock-card h3{margin:0 0 5px;font-size:17px}
+.lock-card p{margin:0;color:#707078;font-size:12px;max-width:700px}
+.goal-box{margin-top:15px;background:#f8f8fa;border-radius:13px;padding:13px 15px}
+.goal-box strong{font-size:11px;color:#777}
+.goal-box p{margin:4px 0 0;color:#333;font-size:13px}
+.stage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.stage-card{padding:20px}
+.stage-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.stage-num{width:33px;height:33px;border-radius:11px;background:#171719;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.stage-card h3{font-size:15px;margin:0;letter-spacing:-.3px}
+.stage-date{font-size:10px;color:var(--muted);margin-top:2px}
+.stage-card p{font-size:12px;color:#686870;margin:0 0 12px}
+.stage-card .field{margin-top:8px}
+.stage-card .field-area{margin-top:8px;min-height:48px}
+.timeline{display:grid;gap:10px}
+.timeline-item{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center;padding:16px 18px}
+.timeline-date{font-size:11px;color:var(--blue);font-weight:700}
+.timeline-item strong{font-size:13px}
+.timeline-item p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.timeline-status{font-size:10px;color:#73737b;background:#f3f3f5;border-radius:999px;padding:6px 9px}
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.review-card{padding:20px}
+.review-card h3{font-size:15px;margin:0 0 13px}
+.review-card label{font-size:11px;color:#5f5f67;display:block;margin:10px 0 5px}
+.review-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.notice{background:#fff8e9;border:1px solid #f4e5c5;color:#805b1b;padding:13px 15px;border-radius:13px;font-size:11px;margin-top:14px}
+.empty-note{padding:24px;text-align:center;color:var(--muted);font-size:12px}
+.footer{margin-top:30px;padding:18px 3px;color:#929299;font-size:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);background:#202024;color:#fff;border-radius:999px;padding:9px 15px;font-size:11px;opacity:0;pointer-events:none;transition:.25s;z-index:30;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,15,20,.32);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(640px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:22px;padding:23px;box-shadow:0 20px 70px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 7px;font-size:19px}
+.modal p{font-size:12px;color:var(--muted)}
+.modal textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.overview-grid{grid-template-columns:1fr}.week-nav{grid-template-columns:repeat(2,1fr)}.day-grid{grid-template-columns:1fr}.stage-grid{grid-template-columns:1fr}.review-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.app{padding:18px 13px 50px}.topbar{align-items:flex-start}.today-pill{display:none}.hero{padding:27px 22px;border-radius:23px}.hero p{font-size:13px}.stats{gap:8px}.stat{padding:14px}.stat-value{font-size:22px}.tabs{width:100%}.tab{padding:9px 12px;flex:1}.week-nav{gap:7px}.week-chip{padding:10px;min-height:82px}.week-banner{display:block;padding:18px}.week-banner .badge{margin-top:12px}.timeline-item{grid-template-columns:1fr auto;gap:5px}.timeline-date{grid-column:1/-1}.log-row{grid-template-columns:90px 1fr}.task-main{grid-template-columns:1fr 100px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brandmark">S</div>
+      <div><div class="brandname">学习与电控训练</div><div class="brandmeta">PERSONAL LEARNING CONSOLE</div></div>
+    </div>
+    <div class="top-actions">
+      <div class="today-pill" id="todayLabel">2026年12月13日 · 星期日</div>
+      <div class="save-pill"><span class="dot"></span><span id="saveState">当前浏览器自动保存</span></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">2026 — 2027 · STUDY PLAN</div>
+    <h1>把计划拆成每天，<br>把进度留成证据。</h1>
+    <p>以绩点为基础，以 QG 嵌入式与 RoboMaster 电控实战为主线。每周根据真实完成情况调整，不为了赶进度牺牲掌握质量。</p>
+    <div class="hero-bottom">
+      <button class="primary-btn" onclick="switchTab('week')">进入本周计划　↗</button>
+      <button class="secondary-btn" onclick="switchTab('review')">填写学习复盘</button>
+      <button class="quiet-btn" onclick="bindLocalDataFile()">绑定本地数据文件</button>
+      <button class="quiet-btn" onclick="reconnectLocalDataFile()">恢复文件连接</button>
+      <button class="quiet-btn" onclick="exportBackup()">导出备份</button>
+      <button class="quiet-btn" onclick="openImport()">导入调整后的周计划</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-label">当前计划</div><div class="stat-value" id="statPeriod">第 01 周</div><div class="stat-sub" id="statPeriodSub">12.14 — 12.20</div></div>
+    <div class="stat"><div class="stat-label">本周计划学时</div><div class="stat-value" id="statPlanned">32.25h</div><div class="stat-sub">含高数、近现代史与大学英语</div></div>
+    <div class="stat"><div class="stat-label">任务完成</div><div class="stat-value" id="statDone">0 / 35</div><div class="stat-sub" id="statDoneSub">按任务状态实时统计</div></div>
+    <div class="stat"><div class="stat-label">已记录学时</div><div class="stat-value" id="statHours">0h</div><div class="stat-sub">每日填写后自动汇总</div></div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="overview" onclick="switchTab('overview')">总览</button>
+    <button class="tab" data-tab="week" onclick="switchTab('week')">本周计划</button>
+    <button class="tab" data-tab="stages" onclick="switchTab('stages')">八阶段路线</button>
+    <button class="tab" data-tab="review" onclick="switchTab('review')">复盘与数据</button>
+  </nav>
+
+  <main>
+    <section class="panel active" id="panel-overview">
+      <div class="section-head"><div><h2>当前重点</h2><p>先完成眼前最重要的任务，再逐步推进长期工程目标。</p></div><span class="subtle">更新于 2026.12.13</span></div>
+      <div class="overview-grid">
+        <div class="card card-pad">
+          <div class="progress-head"><span>本周任务进度</span><strong id="overviewProgressText">0%</strong></div>
+          <div class="progress-track"><div class="progress-fill" id="overviewProgress"></div></div>
+          <div class="mini-note" id="overviewProgressNote">完成任务后，这里会实时更新。</div>
+          <div class="focus-list">
+            <div class="focus-item"><div class="focus-icon">01</div><div><strong>高数第 2—6 章自学</strong><span>12.14—12.20 · 计划 27 小时 · 暂停电控训练</span></div></div>
+            <div class="focus-item"><div class="focus-icon">02</div><div><strong>小测专项准备</strong><span>12.21—12.27 · 按实际小测日期安排考前三天训练</span></div></div>
+            <div class="focus-item"><div class="focus-icon">03</div><div><strong>寒假关键节点</strong><span>2027.02.02 前争取完成实际可运行的差速小车 V1.0</span></div></div>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div class="progress-head"><span>每日学时记录</span><span class="subtle">自动汇总</span></div>
+          <div style="font-size:31px;font-weight:720;letter-spacing:-1px;margin-top:12px" id="overviewHours">0h</div>
+          <div class="mini-note">本周累计实际学习时长</div>
+          <div class="progress-track" style="margin-top:18px"><div class="progress-fill" id="hoursProgress"></div></div>
+          <div class="mini-note" id="hoursCompare">目标 32.25 小时</div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+            <label style="display:block;font-size:11px;font-weight:650;margin-bottom:6px">期末实际结束日期（确定后填写，用于自动切换寒假项目阶段）</label>
+            <input class="field" type="date" id="termEndDate" data-setting="termEndDate">
+            <div class="mini-note" style="margin-top:5px">目前日期未确认，留空时默认保持期末备考阶段；填入后，网页会按实际日期切换到小车 V1.0 冲刺安排。</div>
+          </div>
+          <div class="notice">输入会自动保存在当前浏览器。建议每周六导出复盘内容发给 ChatGPT，再把调整后的周计划导入网页。</div>
+        </div>
+      </div>
+
+      <div class="section-head"><div><h2>接下来时间安排</h2><p>点击任一时间段查看阶段目标。未来时间段只显示总目标，不展示每日拆分。</p></div></div>
+      <div class="timeline" id="overviewTimeline"></div>
+    </section>
+
+    <section class="panel" id="panel-week">
+      <div class="section-head"><div><h2>周计划</h2><p>只开放当前周的每日详情；其他周次仅展示总目标。</p></div><span class="subtle" id="weekLockLabel">每日详情：第 01 周</span></div>
+      <div class="week-nav" id="weekNav"></div>
+      <div class="week-content" id="weekContent"></div>
+    </section>
+
+    <section class="panel" id="panel-stages">
+      <div class="section-head"><div><h2>八阶段工程路线</h2><p>每个阶段都要留下源码、测试记录、故障复盘与可解释的工程成果。</p></div></div>
+      <div class="stage-grid" id="stageGrid"></div>
+      <div class="notice">第二阶段以 26 届嵌入式组智能家居考核为需求参考；第三阶段以 25 级 STM32F411 自动行驶小车考核为需求参考。两者是训练项目，不等同于 QG 或 RM 的正式招新标准。</div>
+    </section>
+
+    <section class="panel" id="panel-review">
+      <div class="section-head"><div><h2>复盘与数据</h2><p>真实记录比计划完成率更重要。填写后可复制给 ChatGPT 做下周调整。</p></div></div>
+      <div class="review-grid">
+        <div class="card review-card">
+          <h3>本周总体复盘</h3>
+          <label>本周最重要的成果</label><textarea class="field-area" id="reviewWins" placeholder="完成了什么？做出了什么？"></textarea>
+          <label>卡点与未解决问题</label><textarea class="field-area" id="reviewBlocks" placeholder="哪些内容没掌握？遇到什么 Bug？"></textarea>
+          <label>下周可用时间 / 考试安排</label><textarea class="field-area" id="reviewAvailability" placeholder="例如：工作日每天可投入多少小时；是否有考试或课程冲突。"></textarea>
+          <label>希望调整的地方</label><textarea class="field-area" id="reviewAdjust" placeholder="任务太快、太慢，或希望延伸哪些内容。"></textarea>
+          <div class="review-actions">
+            <button class="primary-btn" onclick="copyReview()">复制本周复盘给 ChatGPT</button>
+            <button class="secondary-btn" onclick="downloadReview()">下载复盘 .txt</button>
+          </div>
+        </div>
+        <div class="card review-card">
+          <h3>学习时长统计</h3>
+          <div id="hoursBreakdown" class="focus-list"></div>
+          <div class="progress-track"><div class="progress-fill" id="reviewHoursBar"></div></div>
+          <div class="mini-note" id="reviewHoursText">目标 32.25h · 实际 0h</div>
+          <label>每周复盘自评（可选）</label>
+          <select class="field" id="reviewSelfScore">
+            <option value="">暂不评分</option><option>90—100：核心任务完成且理解扎实</option><option>85—89：达到计划要求</option><option>70—84：有明显薄弱项</option><option>70以下：需要调整节奏并补基础</option>
+          </select>
+          <div class="notice">评分只用于训练节奏参考，不代表正式考核分数。没有测试证据的功能不计为通过。</div>
+          <div class="review-actions">
+            <button class="secondary-btn" onclick="exportBackup()">备份全部网页数据</button>
+            <button class="quiet-btn" onclick="document.getElementById('backupInput').click()">恢复数据备份</button>
+            <input type="file" id="backupInput" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+          </div>
+        </div>
+      </div>
+      <div class="card card-pad" style="margin-top:14px">
+        <div class="progress-head"><span>本周任务明细摘要</span><span class="subtle" id="reviewTaskCount">0 项完成</span></div>
+        <div id="reviewTaskSummary" class="focus-list"></div>
+      </div>
+      <div class="notice">保存方式：默认自动保存到当前浏览器；如需更稳妥地保存在电脑文件夹，请点击页面上方“绑定本地数据文件”，选择一个 JSON 文件。绑定后，每次修改会自动写入该文件。下次打开同一网页时，点击“恢复文件连接”即可重新授权并读取。跨设备同步仍需手动导出/导入，或另行搭建带账号的云端版本；它不会自动同步到 ChatGPT 账号。</div>
+    </section>
+  </main>
+  <footer class="footer"><span>学习与电控训练 · 本地个人计划工具</span><span>自动保存于此浏览器 · 不上传个人记录</span></footer>
+</div>
+
+<div class="toast" id="toast">已自动保存</div>
+<div class="modal-backdrop" id="importModal">
+  <div class="modal">
+    <h3>导入 ChatGPT 调整后的周计划</h3>
+    <p>将 ChatGPT 提供的“周计划 JSON”粘贴在下方，或选择 JSON 文件。导入后会保存到本机；未来周次仍只显示总目标，到了对应周才开放每日详情。</p>
+    <textarea id="importText" placeholder='{"week":{"id":"w2","title":"第02周","dateRange":"2026.12.21—12.27","goal":"本周目标","daily":[{"date":"2026-12-21","day":"周一","plannedHours":3,"tasks":[{"title":"任务名称","minutes":60,"acceptance":"验收标准"}]}]}}'></textarea>
+    <div class="modal-actions"><button class="secondary-btn" onclick="closeImport()">取消</button><button class="primary-btn" onclick="applyWeekImport()">导入并保存</button></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY='learning_electronics_console_v1';
+const HANDLE_DB_NAME='learning_console_file_handles';
+const HANDLE_STORE='handles';
+let localDataFileHandle=null;
+let fileWriteTimer=null;
+const weekOne = {
+ id:'w1',title:'第 01 周',dateRange:'2026.12.14 — 12.20',start:'2026-12-14',end:'2026-12-20',
+ goal:'完成高数第 2—6 章网课与练习，共 27 小时；近现代史每日 25 分钟；大学英语补 Unit 1—2。暂停电控训练，优先保障高数小测。',
+ plannedHours:32.25,
+ daily:[
+  {date:'2026-12-14',day:'周一',chapter:'第 2 章｜导数与微分',mathHours:3,tasks:[
+   ['导数定义、几何意义、可导与连续',30,'理解导数定义及可导与连续的关系'],
+   ['求导法则、复合函数求导',45,'能独立完成常见复合函数求导'],
+   ['隐函数、参数方程、高阶导数、微分',45,'完成对应典型题，整理易错点'],
+   ['独立练习与错题订正',60,'完成 15—20 道代表题，基础题正确率目标 ≥85%']
+  ],history:'近现代史：教材学习与考点回忆（25 分钟）',english:'大学英语 Unit 1：核心词 1—25（约 20 分钟）'},
+  {date:'2026-12-15',day:'周二',chapter:'第 3 章｜微分中值定理与导数的应用',mathHours:4,tasks:[
+   ['罗尔、拉格朗日、柯西中值定理',60,'至少独立完成 3 道中值定理证明题'],
+   ['洛必达法则',45,'熟悉适用条件，避免不定式判断错误'],
+   ['单调性、极值、最值',45,'掌握完整判断与求解流程'],
+   ['凹凸性、拐点、渐近线',30,'能完成常见函数性态分析'],
+   ['综合计算题及证明题',60,'完成综合练习并记录失分原因']
+  ],history:'近现代史：教材学习与考点回忆（25 分钟）',english:'大学英语 Unit 1：核心词 26—50（约 20 分钟）'},
+  {date:'2026-12-16',day:'周三',chapter:'第 4 章｜不定积分',mathHours:4,tasks:[
+   ['原函数与基本积分公式',30,'熟记常用积分公式并能快速识别'],
+   ['第一、第二换元积分法',75,'能判断换元形式并独立完成计算'],
+   ['分部积分法',60,'能合理选择 u 与 dv'],
+   ['有理函数积分及其他常见题型',30,'按教材范围完成代表题'],
+   ['混合题型独立练习',45,'完成混合练习并订正']
+  ],history:'近现代史：教材学习与考点回忆（25 分钟）',english:'大学英语 Unit 1：50 词默写与复习（约 20 分钟）'},
+  {date:'2026-12-17',day:'周四',chapter:'第 5 章｜定积分',mathHours:5,tasks:[
+   ['定积分概念及性质',45,'掌握定义、性质与基本计算'],
+   ['积分上限函数、牛顿—莱布尼茨公式',45,'能正确处理变限积分求导'],
+   ['定积分换元法与分部积分法',60,'熟练使用两类积分方法'],
+   ['反常积分及敛散性',45,'正确判断常见反常积分敛散性'],
+   ['综合刷题',75,'完成综合题并标注失分类型'],
+   ['公式总结与错题订正',30,'形成一页公式与易错点清单']
+  ],history:'近现代史：教材学习与考点回忆（25 分钟）',english:'大学英语 Unit 2：核心词 1—25（约 20 分钟）'},
+  {date:'2026-12-18',day:'周五',chapter:'第 6 章｜定积分的应用',mathHours:4,tasks:[
+   ['微元法及积分表达式建立',45,'能从图形与物理量关系建立积分'],
+   ['平面图形面积、极坐标面积',60,'正确确定积分区间与面积表达式'],
+   ['旋转体体积、弧长',60,'独立列式并完成常见计算'],
+   ['教材要求的物理应用',30,'完成教材范围内代表题'],
+   ['综合练习与错题订正',45,'完成综合练习并记录薄弱题型']
+  ],history:'近现代史：教材学习与考点回忆（25 分钟）',english:'大学英语 Unit 2：核心词 26—50（约 20 分钟）'},
+  {date:'2026-12-19',day:'周六',chapter:'第 2—6 章｜综合补漏',mathHours:4,tasks:[
+   ['第 2、3 章薄弱题型',45,'重做对应错题并写出关键步骤'],
+   ['第 4 章积分计算专项',75,'集中处理换元与分部积分错误'],
+   ['第 5 章变限积分及反常积分',60,'完成专项练习并整理判断条件'],
+   ['第 6 章应用题专项',45,'独立完成列式与计算'],
+   ['整理最终易错点清单',15,'形成考前快速回顾清单']
+  ],history:'近现代史：教材学习与考点回忆（25 分钟）',english:'大学英语 Unit 2：50 词复习（约 20 分钟）'},
+  {date:'2026-12-20',day:'周日',chapter:'限时模拟与订正',mathHours:3,tasks:[
+   ['闭卷完成一套第 2—6 章综合模拟',90,'限时完成，记录实际得分与用时'],
+   ['核对答案、分析失分原因',60,'按知识漏洞、计算失误、审题失误分类'],
+   ['重做失分题，整理考前清单',30,'关键错题二刷，形成下周补强依据']
+  ],history:'近现代史：教材学习与考点回忆（25 分钟）',english:'大学英语 Unit 1—2：100 词随机抽查（约 20 分钟）'}
+ ]
+};
+
+const periods = [
+ {id:'w1',label:'第 01 周',range:'12.14 — 12.20',date:'2026.12.14—12.20',goal:'高数第 2—6 章自学与练习，27 小时；近现代史每日 25 分钟；大学英语 Unit 1—2。暂停电控项目，优先准备高数小测。',kind:'week',start:'2026-12-14',end:'2026-12-20'},
+ {id:'w2',label:'第 02 周',range:'12.21 — 12.27',date:'2026.12.21—12.27',goal:'按实际小测日期安排考前三天专项刷题；小测后恢复周四 C/C++ 与 STM32 专项。高数小测目标争取 90—95 分以上。',kind:'week',start:'2026-12-21',end:'2026-12-27'},
+ {id:'w3',label:'第 03 周',range:'12.28 — 01.03',date:'2026.12.28—2027.01.03',goal:'高数第 7 章收尾，1 月 1 日前完成至 7.8；近现代史每日 25 分钟；大学英语补 Unit 3—4，完成平时分作业。',kind:'week',start:'2026-12-28',end:'2027-01-03'},
+ {id:'w4',label:'期末备考阶段',range:'01.04 — 期末结束',date:'2027.01.04 起',goal:'暂停竞赛与电控项目，全面复习高数 1.1—7.8、近现代史、大学英语及其他考核。考试日期以学校实际安排为准，优先保障绩点。',kind:'period',start:'2027-01-04',end:'2027-02-02'},
+ {id:'p1',label:'寒假项目启动',range:'期末结束 — 02.02',date:'期末结束后—2027.02.02',goal:'推进阶段一 C/C++ 机器人控制模拟器、阶段二 STM32 智能家居基础功能，以及阶段三小车前期搭建。工作日净学习约 8 小时、周末约 4 小时；优先保证 2 月 2 日前完成实际可运行的差速小车 V1.0。',kind:'period',start:'2027-02-01',end:'2027-02-02'},
+ {id:'p2',label:'小车轻量优化',range:'02.03 — 02.15',date:'2027.02.03—02.15',goal:'每日约 2—3 小时；完成小车 V1.1 轻量调试、代码重构、编码器与 PID 理论积累，记录问题与测试数据。',kind:'period',start:'2027-02-03',end:'2027-02-15'},
+ {id:'p3',label:'小车控制强化',range:'02.16 — 02.28',date:'2027.02.16—02.28',goal:'工作日约 6 小时、周末约 4 小时；推进编码器测速、PID 闭环、IMU 航向控制与循迹功能。',kind:'period',start:'2027-02-16',end:'2027-02-28'},
+ {id:'p4',label:'完整跑图与入组准备',range:'03 月',date:'2027.03',goal:'完成小车完整跑图、稳定性测试及阶段三基础功能验收；准备 QG 嵌入式组相关能力与作品展示。',kind:'period',start:'2027-03-01',end:'2027-03-31'},
+ {id:'p5',label:'第四至第六阶段',range:'04 — 06 月',date:'2027.04—06',goal:'阶段四高性能运动控制小车；阶段五机器人上下位机系统；阶段六麦克纳姆轮全向底盘。逐步掌握控制优化、遥测调参、CAN、运动学与 IMU。',kind:'period',start:'2027-04-01',end:'2027-06-30'},
+ {id:'p6',label:'第七与第八阶段',range:'07 — 08 月',date:'2027.07—08',goal:'阶段七双轴自稳云台；阶段八完整机器人电控系统。推进姿态估计、传感器融合、FreeRTOS、底盘云台集成、实时调度与故障保护。',kind:'period',start:'2027-07-01',end:'2027-08-31'},
+ {id:'p7',label:'RM 入队模拟考核',range:'09 月',date:'2027.09',goal:'模拟 RM 招新考核、限时排障、技术答辩与作品集整理，为大二尝试加入 RoboMaster 电控组做准备。',kind:'period',start:'2027-09-01',end:'2027-09-30'}
+];
+
+const stages = [
+ {n:'01',title:'C/C++ 机器人控制模拟器',date:'期末结束后初期',goal:'巩固 C/C++、结构体、指针、状态机、模块化与 Git；实现可运行的虚拟机器人运动与状态控制程序。',deliver:'可运行程序、源码仓库、README、测试用例。'},
+ {n:'02',title:'STM32 智能家居控制系统',date:'2027.01—02 初',goal:'以 26 届嵌入式组考核为需求参考，练习 GPIO、按键、OLED、传感器、ADC、PWM、舵机、蜂鸣器、UART、RTC 与状态机。',deliver:'智能家居基础功能、驱动封装、实物演示、README；DMA/FreeRTOS 作为提高项。'},
+ {n:'03',title:'STM32F411 自动行驶小车',date:'2027.02—03',goal:'以 25 级考核为需求参考，完成双轮驱动、编码器测速与 PID、IMU 航向、循迹、UART 遥测、盲走与跑图。',deliver:'差速小车 V1.0/V2.0、测试曲线、跑图视频、故障记录与答辩材料。'},
+ {n:'04',title:'高性能运动控制小车',date:'2027.03—04',goal:'在自动行驶小车基础上深化速度/航向控制、串级 PID、阶跃响应、抗扰与重复性测试。',deliver:'控制曲线、参数记录、性能对比与可复现实验。'},
+ {n:'05',title:'机器人上下位机系统',date:'2027.04—05',goal:'学习 Linux/Python、遥测数据、在线调参、日志分析与通信可靠性。',deliver:'上位机界面、通信协议、数据记录与在线调参演示。'},
+ {n:'06',title:'麦克纳姆轮全向底盘',date:'2027.05—06',goal:'学习 CAN、底盘运动学、坐标变换、IMU 与四轮协同控制。',deliver:'全向底盘、运动学验证、速度控制与测试记录。'},
+ {n:'07',title:'双轴自稳云台',date:'2027.06—07',goal:'学习姿态估计、传感器融合、串级 PID、电机位置控制与 FreeRTOS。',deliver:'双轴自稳演示、姿态曲线、控制参数与任务设计文档。'},
+ {n:'08',title:'完整机器人电控系统',date:'2027.07—08',goal:'整合底盘与云台，完成模块化架构、实时调度、通信、故障保护与整机测试。',deliver:'完整机器人电控系统、源码、测试报告、技术答辩与作品集。'}
+];
+
+let state = loadState();
+let selectedPeriod = 'w1';
+let toastTimer;
+function loadState(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch(e){return {}}}
+function saveState(show=true){
+ try{
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+   document.getElementById('saveState').textContent=localDataFileHandle?'浏览器＋本地文件保存':'当前浏览器自动保存';
+   scheduleLocalFileWrite();
+   if(show)toast('已自动保存');
+ }catch(e){
+   document.getElementById('saveState').textContent='浏览器保存失败';
+   toast('浏览器存储空间不足，请立即导出备份');
+ }
+}
+function openHandleDB(){
+ return new Promise((resolve,reject)=>{
+   if(!('indexedDB' in window)){reject(new Error('当前浏览器不支持 IndexedDB'));return;}
+   const req=indexedDB.open(HANDLE_DB_NAME,1);
+   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(HANDLE_STORE))req.result.createObjectStore(HANDLE_STORE);};
+   req.onsuccess=()=>resolve(req.result);
+   req.onerror=()=>reject(req.error||new Error('无法打开本地文件连接记录'));
+ });
+}
+async function storeLocalFileHandle(handle){
+ const db=await openHandleDB();
+ await new Promise((resolve,reject)=>{
+   const tx=db.transaction(HANDLE_STORE,'readwrite');
+   tx.objectStore(HANDLE_STORE).put(handle,'main-data-file');
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ });
+ db.close();
+}
+async function getStoredLocalFileHandle(){
+ const db=await openHandleDB();
+ const value=await new Promise((resolve,reject)=>{
+   const tx=db.transaction(HANDLE_STORE,'readonly');
+   const req=tx.objectStore(HANDLE_STORE).get('main-data-file');
+   req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+ });
+ db.close();return value;
+}
+function scheduleLocalFileWrite(){
+ if(!localDataFileHandle)return;
+ clearTimeout(fileWriteTimer);
+ fileWriteTimer=setTimeout(()=>writeLocalDataFile(false),650);
+}
+async function writeLocalDataFile(showMessage=false){
+ if(!localDataFileHandle)return;
+ try{
+   let permission=await localDataFileHandle.queryPermission({mode:'readwrite'});
+   if(permission!=='granted'){
+     document.getElementById('saveState').textContent='本地文件待重新授权';
+     return;
+   }
+   const writable=await localDataFileHandle.createWritable();
+   await writable.write(JSON.stringify({app:'学习与电控训练控制台',version:1,savedAt:new Date().toISOString(),data:state},null,2));
+   await writable.close();
+   document.getElementById('saveState').textContent='已保存到本地文件';
+   if(showMessage)toast('已写入你选择的本地 JSON 文件');
+ }catch(e){
+   document.getElementById('saveState').textContent='本地文件写入失败';
+   if(showMessage)alert('写入本地文件失败：'+e.message+'。你仍可使用“导出备份”保存数据。');
+ }
+}
+async function readLocalDataFile(handle){
+ const file=await handle.getFile();
+ if(!file.size)return null;
+ const parsed=JSON.parse(await file.text());
+ return parsed && parsed.data ? parsed.data : parsed;
+}
+async function bindLocalDataFile(){
+ if(!('showSaveFilePicker' in window)){
+   alert('当前浏览器暂不支持直接绑定本地文件。请使用最新版 Chrome 或 Edge；也可以使用“导出备份 / 导入数据”手动保存。');
+   return;
+ }
+ try{
+   const handle=await window.showSaveFilePicker({
+     suggestedName:'学习与电控训练数据.json',
+     types:[{description:'JSON 数据文件',accept:{'application/json':['.json']}}]
+   });
+   localDataFileHandle=handle;
+   await storeLocalFileHandle(handle);
+   const file=await handle.getFile();
+   if(file.size>0){
+     const loadExisting=confirm('你选择的 JSON 文件已经有内容。\n\n点击“确定”：读取文件里的旧数据，覆盖当前网页数据。\n点击“取消”：保留当前网页数据，并将当前数据写入这个文件。');
+     if(loadExisting){
+       const imported=await readLocalDataFile(handle);
+       if(imported && typeof imported==='object')state=imported;
+       localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+       renderAll();
+     }
+   }
+   const permission=await handle.requestPermission({mode:'readwrite'});
+   if(permission!=='granted')throw new Error('未获得文件写入权限');
+   await writeLocalDataFile(true);
+ }catch(e){
+   if(e.name!=='AbortError')alert('未能绑定本地数据文件：'+e.message);
+ }
+}
+async function reconnectLocalDataFile(){
+ try{
+   if(!localDataFileHandle)localDataFileHandle=await getStoredLocalFileHandle();
+   if(!localDataFileHandle){toast('还没有绑定本地数据文件，请先点击“绑定本地数据文件”');return;}
+   const permission=await localDataFileHandle.requestPermission({mode:'readwrite'});
+   if(permission!=='granted'){toast('没有获得文件权限');return;}
+   const imported=await readLocalDataFile(localDataFileHandle);
+   if(imported && typeof imported==='object'){
+     const load=confirm('已找到本地数据文件。点击“确定”加载文件数据并覆盖当前网页数据；点击“取消”则保留当前网页数据。');
+     if(load){state=imported;localStorage.setItem(STORAGE_KEY,JSON.stringify(state));renderAll();}
+   }
+   await writeLocalDataFile(true);
+ }catch(e){alert('恢复本地文件连接失败：'+e.message+'。请重新绑定文件，或使用 JSON 备份恢复。');}
+}
+async function restoreRememberedLocalFile(){
+ try{
+   if(!('indexedDB' in window))return;
+   localDataFileHandle=await getStoredLocalFileHandle();
+   if(!localDataFileHandle)return;
+   const permission=await localDataFileHandle.queryPermission({mode:'readwrite'});
+   if(permission==='granted'){
+     const imported=await readLocalDataFile(localDataFileHandle);
+     if(imported && typeof imported==='object'){
+       state=imported;localStorage.setItem(STORAGE_KEY,JSON.stringify(state));renderAll();
+     }
+     document.getElementById('saveState').textContent='已连接本地数据文件';
+   }else{
+     document.getElementById('saveState').textContent='本地文件待重新授权';
+   }
+ }catch(e){document.getElementById('saveState').textContent='浏览器自动保存';}
+}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1800)}
+function shDate(d){return new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',weekday:'long'}).format(d)}
+function todayISO(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const m={};parts.forEach(p=>m[p.type]=p.value);return `${m.year}-${m.month}-${m.day}`}
+function activePeriodId(){
+ const d=todayISO();
+ if(d<'2026-12-21') return 'w1';
+ if(d<='2026-12-27') return 'w2';
+ if(d<='2027-01-03') return 'w3';
+ if(d<='2027-02-02'){
+   const end=state.settings?.termEndDate||'';
+   if(end && d>=end) return 'p1';
+   return 'w4';
+ }
+ if(d<='2027-02-15') return 'p2';
+ if(d<='2027-02-28') return 'p3';
+ if(d<='2027-03-31') return 'p4';
+ if(d<='2027-06-30') return 'p5';
+ if(d<='2027-08-31') return 'p6';
+ return 'p7';
+}
+function switchTab(name){
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===`panel-${name}`));
+ if(name==='week') renderWeek();
+ if(name==='review') renderReview();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function statusOptions(value){return ['未开始','进行中','完成','卡点'].map(x=>`<option ${value===x?'selected':''}>${x}</option>`).join('')}
+function taskState(id){return state.tasks?.[id]||{status:'未开始',note:''}}
+function dayState(date){return state.days?.[date]||{hours:'',historyHours:'',englishHours:'',actual:'',notes:''}}
+function getWeekData(id){if(id==='w1')return weekOne;return state.importedWeeks?.[id]||null}
+function currentDetailPeriod(){return activePeriodId()}
+function renderStats(){
+ const active=activePeriodId();
+ const data=getWeekData(active);
+ let totalTasks=0,done=0,hours=0,planned=0;
+ if(data && Array.isArray(data.daily)){
+  data.daily.forEach(d=>{
+   (d.tasks||[]).forEach((t,i)=>{totalTasks++;if(taskState(`${d.date}-m-${i}`).status==='完成')done++});
+   if(d.history){totalTasks++;if(taskState(`${d.date}-history`).status==='完成')done++}
+   if(d.english){totalTasks++;if(taskState(`${d.date}-english`).status==='完成')done++}
+   hours+=Number(dayState(d.date).hours)||0;
+  });
+  planned=Number(data.plannedHours)||data.daily.reduce((s,d)=>s+(Number(d.mathHours)||0)+((d.history||d.english)?0.75:0),0);
+ }else{
+  document.getElementById('statDone').textContent='—';
+  document.getElementById('statDoneSub').textContent='本阶段每日计划待导入';
+  const p=periods.find(x=>x.id===active);
+  hours=Object.entries(state.days||{}).filter(([date])=>date>=((p&&p.start)||'9999')&&date<=((p&&p.end)||'0000')).reduce((s,[,v])=>s+(Number(v.hours)||0),0);
+ }
+ const pct=totalTasks?Math.round(done/totalTasks*100):0;
+ document.getElementById('statDone').textContent=totalTasks?`${done} / ${totalTasks}`:'—';
+ document.getElementById('statDoneSub').textContent=totalTasks?`${pct}% 任务完成`:'本阶段每日计划待导入';
+ document.getElementById('statHours').textContent=`${hours.toFixed(1)}h`;
+ document.getElementById('statPlanned').textContent=planned?`${planned.toFixed(2).replace(/0+$/,'').replace(/\.$/,'')}h`:'待安排';
+ document.getElementById('overviewProgressText').textContent=totalTasks?`${pct}%`:'待生成';
+ document.getElementById('overviewProgress').style.width=`${pct}%`;
+ document.getElementById('overviewProgressNote').textContent=totalTasks?`已完成 ${done} 项，共 ${totalTasks} 项；任务状态变化后实时更新。`:'本阶段每日任务尚未导入，当前仅显示阶段目标。';
+ document.getElementById('overviewHours').textContent=`${hours.toFixed(1)}h`;
+ document.getElementById('hoursProgress').style.width=planned?`${Math.min(100,hours/planned*100)}%`:'0%';
+ document.getElementById('hoursCompare').textContent=planned?`目标 ${planned.toFixed(2)} 小时 · 当前记录 ${hours.toFixed(1)} 小时`:`当前阶段已记录 ${hours.toFixed(1)} 小时`;
+}
+function renderOverview(){
+ const active=periods.find(p=>p.id===activePeriodId())||periods[0];
+ const termInput=document.getElementById('termEndDate');if(termInput)termInput.value=state.settings?.termEndDate||'';
+ document.getElementById('statPeriod').textContent=active.label;
+ document.getElementById('statPeriodSub').textContent=active.range;
+ const w=active.id==='w1'?weekOne:(getWeekData(active.id));
+ document.getElementById('statPlanned').textContent=w?`${w.plannedHours}h`:(active.id==='w2'?'待反馈':'按阶段安排');
+ const html=periods.map(p=>`<div class="card timeline-item" onclick="selectPeriod('${p.id}')" style="cursor:pointer">
+   <div class="timeline-date">${p.date}</div><div><strong>${p.label}</strong><p>${p.goal}</p></div>
+   <span class="timeline-status">${p.id===activePeriodId()?'当前阶段':(p.id==='w1'?'首周详情':'查看目标')}</span>
+  </div>`).join('');
+ document.getElementById('overviewTimeline').innerHTML=html;
+}
+function selectPeriod(id){selectedPeriod=id;switchTab('week')}
+function renderWeek(){
+ const active=activePeriodId();
+ if(!periods.some(p=>p.id===selectedPeriod))selectedPeriod=active;
+ const nav=periods.map(p=>`<button class="week-chip ${selectedPeriod===p.id?'selected':''}" onclick="selectPeriod('${p.id}')">
+   <div class="wk">${p.id===active?'● 当前':'○ 计划'}</div><strong>${p.label}</strong><small>${p.range}</small></button>`).join('');
+ document.getElementById('weekNav').innerHTML=nav;
+ const p=periods.find(x=>x.id===selectedPeriod)||periods[0];
+ const canShowDetail=(p.id===active || (active==='w1'&&p.id==='w1'));
+ const imported=getWeekData(p.id);
+ if(canShowDetail && imported && imported.daily){
+   document.getElementById('weekLockLabel').textContent='当前周 · 每日详情已开放';
+   document.getElementById('weekContent').innerHTML=renderWeekBanner(p,imported,true)+`<div class="day-grid">${imported.daily.map((d,i)=>renderDay(d,p.id,i)).join('')}</div>`;
+ }else if(p.id==='w1' && active==='w1'){
+   document.getElementById('weekLockLabel').textContent='第 01 周 · 每日详情已开放';
+   document.getElementById('weekContent').innerHTML=renderWeekBanner(p,weekOne,true)+`<div class="day-grid">${weekOne.daily.map((d,i)=>renderDay(d,'w1',i)).join('')}</div>`;
+ }else{
+   document.getElementById('weekLockLabel').textContent='仅显示阶段总目标';
+   document.getElementById('weekContent').innerHTML=renderWeekBanner(p,imported,false)+`<div class="lock-card"><div class="lock-icon">🔒</div><div><h3>${p.id===active?'本阶段每日安排待更新':'每日任务暂未解锁'}</h3><p>${p.id===active?'当前阶段的每日任务会根据周六复盘反馈重新生成。请先完成本周反馈，再将 ChatGPT 提供的新版周计划 JSON 导入。':'为了避免提前看到未来每天的任务，这里只展示总目标。进入对应周后，结合上周实际进度生成并导入每日计划。'}</p></div></div>`;
+ }
+}
+function renderWeekBanner(p,w,detail){
+ return `<div class="week-banner"><div><h3>${p.label} <span style="font-size:12px;color:#85858c;font-weight:500">${p.date}</span></h3><p>${w?.goal||p.goal}</p></div><span class="badge">${detail?'每日详情开放':'仅阶段目标'}</span></div>`;
+}
+function renderDay(d,weekId,dayIndex){
+ const ds=dayState(d.date);
+ const tasks=(d.tasks||[]).map((t,i)=>{
+   const item=Array.isArray(t)?{title:t[0],minutes:t[1],acceptance:t[2]}:t;
+   const id=`${d.date}-m-${i}`,v=taskState(id);
+   return `<div class="task">
+    <div class="task-main"><div><div class="task-title">${item.title}</div><div class="task-meta">高数 · ${item.minutes?`${item.minutes} 分钟`:''} ${item.acceptance?`· 验收：${item.acceptance}`:''}</div></div>
+     <select class="status-select" data-task-status="${id}">${statusOptions(v.status)}</select></div>
+    <input class="task-feedback" data-task-note="${id}" value="${escapeHtml(v.note)}" placeholder="填写进度反馈 / 正确率 / 卡点（自动保存）">
+   </div>`;
+ }).join('');
+ const recurring=[
+  {key:'history',title:d.history||'近现代史每日 25 分钟',meta:'近现代史 · 25 分钟'},
+  {key:'english',title:d.english||'大学英语碎片学习',meta:'大学英语 · 约 20 分钟'}
+ ].map(x=>{
+   const id=`${d.date}-${x.key}`,v=taskState(id);
+   return `<div class="task"><div class="task-main"><div><div class="task-title">${x.title}</div><div class="task-meta">${x.meta}</div></div><select class="status-select" data-task-status="${id}">${statusOptions(v.status)}</select></div><input class="task-feedback" data-task-note="${id}" value="${escapeHtml(v.note)}" placeholder="填写进度反馈 / 掌握情况（自动保存）"></div>`;
+ }).join('');
+ const planned=Number(d.plannedHours)||((Number(d.mathHours)||0)+((d.history||d.english)?0.75:0));
+ return `<article class="card day-card">
+  <div class="day-top"><div><div class="day-date">${d.date}</div><h4>${d.day} · ${d.chapter||'当天学习任务'}</h4></div><div class="day-hours-plan">计划 ${planned.toFixed(2)}h</div></div>
+  <div class="task-list">${tasks}${recurring}</div>
+  <div class="day-log">
+   <label>当天实际学习时长（小时）</label>
+   <div class="log-row"><input class="field" type="number" min="0" max="24" step="0.25" data-day-field="${d.date}:hours" value="${escapeHtml(ds.hours)}" placeholder="例如 4.5"><input class="field" type="number" min="0" max="24" step="0.25" data-day-field="${d.date}:historyHours" value="${escapeHtml(ds.historyHours)}" placeholder="近现代史小时（选填）"></div>
+   <label>今天实际完成了什么？</label><textarea class="field-area" data-day-field="${d.date}:actual" placeholder="记录实际完成的题目、网课、练习、其他任务……">${escapeHtml(ds.actual)}</textarea>
+   <label style="margin-top:8px">卡点 / 今日复盘</label><textarea class="field-area" data-day-field="${d.date}:notes" placeholder="哪里没完成？原因是什么？明天需要怎么调整？">${escapeHtml(ds.notes)}</textarea>
+  </div>
+ </article>`;
+}
+function renderStages(){
+ document.getElementById('stageGrid').innerHTML=stages.map(s=>{
+  const v=state.stages?.[s.n]||{status:'待开始',note:''};
+  return `<article class="card stage-card"><div class="stage-head"><div class="stage-num">${s.n}</div><div><h3>${s.title}</h3><div class="stage-date">${s.date}</div></div></div><p>${s.goal}</p><div class="mini-note"><strong>项目交付：</strong>${s.deliver}</div><select class="field" data-stage-status="${s.n}">${statusOptions(v.status)}</select><textarea class="field-area" data-stage-note="${s.n}" placeholder="阶段进度、已完成模块、测试证据、卡点……">${escapeHtml(v.note)}</textarea></article>`;
+ }).join('');
+}
+function renderReview(){
+ const ids=['reviewWins','reviewBlocks','reviewAvailability','reviewAdjust','reviewSelfScore'];
+ ids.forEach(id=>{const el=document.getElementById(id);el.value=state.review?.[id]||''});
+ const active=activePeriodId(),data=getWeekData(active),p=periods.find(x=>x.id===active);
+ const days=data?.daily||[];
+ const total=days.reduce((s,d)=>s+(Number(dayState(d.date).hours)||0),0);
+ document.getElementById('hoursBreakdown').innerHTML=days.length?days.map(d=>{const h=Number(dayState(d.date).hours)||0;return `<div class="focus-item"><div class="focus-icon">·</div><div style="flex:1"><strong>${d.date} ${d.day||''}</strong><span>实际记录 ${h.toFixed(2)} 小时</span></div></div>`}).join(''):'<div class="empty-note">当前阶段的每日计划尚未导入，暂时只记录总体复盘。</div>';
+ const planned=Number(data?.plannedHours)||days.reduce((s,d)=>s+(Number(d.mathHours)||0)+((d.history||d.english)?0.75:0),0);
+ document.getElementById('reviewHoursBar').style.width=planned?`${Math.min(100,total/planned*100)}%`:'0%';
+ document.getElementById('reviewHoursText').textContent=planned?`目标 ${planned.toFixed(2)}h · 已记录 ${total.toFixed(2)}h`:`当前阶段实际记录 ${total.toFixed(2)}h`;
+ let done=0,all=0,items=[];
+ days.forEach(d=>{
+  [...(d.tasks||[]).map((t,i)=>({id:`${d.date}-m-${i}`,name:Array.isArray(t)?t[0]:t.title})),...(d.history?[{id:`${d.date}-history`,name:'近现代史'}]:[]),...(d.english?[{id:`${d.date}-english`,name:'大学英语'}]:[])].forEach(x=>{
+   all++;const v=taskState(x.id);if(v.status==='完成')done++;
+   if(v.status!=='未开始'||v.note)items.push(`<div class="focus-item"><div class="focus-icon">${v.status==='完成'?'✓':v.status==='卡点'?'!':'·'}</div><div><strong>${x.name} · ${v.status}</strong><span>${escapeHtml(v.note||'暂无文字反馈')}</span></div></div>`);
+  });
+ });
+ document.getElementById('reviewTaskCount').textContent=all?`${done}/${all} 项完成`:'当前阶段任务待导入';
+ document.getElementById('reviewTaskSummary').innerHTML=items.length?items.join(''):'<div class="empty-note">还没有填写任务反馈。进入“本周计划”即可逐项记录。</div>';
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function bindInputs(){
+ document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.taskStatus){state.tasks=state.tasks||{};state.tasks[t.dataset.taskStatus]=state.tasks[t.dataset.taskStatus]||{};state.tasks[t.dataset.taskStatus].status=t.value;saveState();renderStats();renderReview();}
+  if(t.dataset.dayField){const [date,key]=t.dataset.dayField.split(':');state.days=state.days||{};state.days[date]=state.days[date]||{};state.days[date][key]=t.value;saveState();renderStats();renderReview();}
+  if(t.dataset.stageStatus){state.stages=state.stages||{};state.stages[t.dataset.stageStatus]=state.stages[t.dataset.stageStatus]||{};state.stages[t.dataset.stageStatus].status=t.value;saveState();}
+  if(t.dataset.setting){state.settings=state.settings||{};state.settings[t.dataset.setting]=t.value;saveState();renderOverview();renderStats();renderWeek();}
+  if(t.id.startsWith('review')){state.review=state.review||{};state.review[t.id]=t.value;saveState();}
+ });
+ document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.taskNote){state.tasks=state.tasks||{};state.tasks[t.dataset.taskNote]=state.tasks[t.dataset.taskNote]||{};state.tasks[t.dataset.taskNote].note=t.value;saveState(false)}
+  if(t.dataset.dayField){const [date,key]=t.dataset.dayField.split(':');state.days=state.days||{};state.days[date]=state.days[date]||{};state.days[date][key]=t.value;saveState(false);renderStats();}
+  if(t.dataset.stageNote){state.stages=state.stages||{};state.stages[t.dataset.stageNote]=state.stages[t.dataset.stageNote]||{};state.stages[t.dataset.stageNote].note=t.value;saveState(false)}
+  if(t.id.startsWith('review')){state.review=state.review||{};state.review[t.id]=t.value;saveState(false)}
+ });
+}
+function buildReviewText(){
+ const active=activePeriodId(),p=periods.find(x=>x.id===active),data=getWeekData(active);
+ const days=data?.daily||[];
+ const total=days.reduce((s,d)=>s+(Number(dayState(d.date).hours)||0),0);
+ let out=`【学习与电控训练｜${data?.title||p?.label||active}复盘】\n计划周期：${data?.dateRange||p?.date||'当前阶段'}\n本阶段目标：${data?.goal||p?.goal||''}\n实际记录总学时：${total.toFixed(2)}h\n\n`;
+ if(days.length){
+  days.forEach(d=>{
+   const ds=dayState(d.date);
+   out+=`【${d.date} ${d.day||''}】实际学时：${ds.hours||'未填'}h\n实际完成：${ds.actual||'未填写'}\n卡点复盘：${ds.notes||'未填写'}\n`;
+   (d.tasks||[]).forEach((t,i)=>{const v=taskState(`${d.date}-m-${i}`);out+=`- ${(Array.isArray(t)?t[0]:t.title)}：${v.status}；反馈：${v.note||'无'}\n`});
+   if(d.history){const v=taskState(`${d.date}-history`);out+=`- 近现代史：${v.status}；反馈：${v.note||'无'}\n`}
+   if(d.english){const v=taskState(`${d.date}-english`);out+=`- 大学英语：${v.status}；反馈：${v.note||'无'}\n`}
+   out+='\n';
+  });
+ }else{
+  out+='当前阶段尚无已导入的逐日计划，请结合实际进度安排本周任务。\n\n';
+ }
+ const r=state.review||{};
+ out+=`本周成果：${r.reviewWins||'未填写'}\n卡点：${r.reviewBlocks||'未填写'}\n下周可用时间：${r.reviewAvailability||'未填写'}\n希望调整：${r.reviewAdjust||'未填写'}\n自评：${r.reviewSelfScore||'未填写'}\n\n请根据真实完成情况调整下一周任务，不拖后总体目标；如果超前可延伸深度，如果滞后则优先补核心能力并合理调整时间。请明确哪些项目功能已通过验收，哪些只是学习或未测试。请同时提供可导入网页的周计划 JSON，包含 week.id、title、dateRange、goal、plannedHours、daily 数组。`;
+ return out;
+}
+async function copyReview(){
+ const text=buildReviewText();
+ try{await navigator.clipboard.writeText(text);toast('复盘已复制，请粘贴到 ChatGPT 对话');}
+ catch(e){const w=window.open('','_blank');if(w){w.document.write(`<textarea style="width:95%;height:90vh;font:14px sans-serif">${escapeHtml(text)}</textarea>`);toast('已打开复盘文本，请全选复制');}else{prompt('复制以下复盘内容：',text)}}
+}
+function downloadReview(){downloadFile('本周学习复盘.txt',buildReviewText(),'text/plain;charset=utf-8')}
+function exportBackup(){downloadFile('学习与电控训练数据备份.json',JSON.stringify(state,null,2),'application/json')}
+function downloadFile(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function importBackup(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const parsed=JSON.parse(r.result);state=parsed&&parsed.data?parsed.data:parsed;saveState(false);if(localDataFileHandle)await writeLocalDataFile(false);location.reload()}catch(e){toast('备份文件格式不正确')}};r.readAsText(f)}
+function openImport(){document.getElementById('importModal').classList.add('show')}
+function closeImport(){document.getElementById('importModal').classList.remove('show')}
+function applyWeekImport(){
+ try{
+  const parsed=JSON.parse(document.getElementById('importText').value);
+  const w=parsed.week||parsed;
+  if(!w.id||!Array.isArray(w.daily))throw new Error('JSON 必须包含 week.id 和 week.daily');
+  state.importedWeeks=state.importedWeeks||{};state.importedWeeks[w.id]=w;saveState();closeImport();toast('新版周计划已导入');selectedPeriod=w.id;renderWeek();
+ }catch(e){alert('导入失败：'+e.message)}
+}
+function renderAll(){
+ renderStats();renderOverview();renderWeek();renderStages();renderReview();
+}
+async function init(){
+ const d=new Date();document.getElementById('todayLabel').textContent=shDate(d);
+ selectedPeriod=activePeriodId();
+ renderAll();bindInputs();
+ try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();}catch(e){}
+ await restoreRememberedLocalFile();
+}
+init();
+</script>
+</body>
+</html>
